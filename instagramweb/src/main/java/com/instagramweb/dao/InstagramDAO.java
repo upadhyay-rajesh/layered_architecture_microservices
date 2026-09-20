@@ -5,9 +5,11 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.List;
 
 import javax.persistence.EntityTransaction;
 
+import org.hibernate.Query;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
@@ -58,7 +60,7 @@ public class InstagramDAO implements InstagramDAOInterface {
 	@Override
 	public int loginProfileDAO(InstagramUser iu) {
 		int i=0;
-		try {
+		/*try {
 		//step 1 load driver
 		Class.forName("com.mysql.jdbc.Driver");
 		//step 2 create connection with database
@@ -81,7 +83,17 @@ public class InstagramDAO implements InstagramDAOInterface {
 		catch(Exception e) {
 			e.printStackTrace();
 		}
+		*/
+		SessionFactory sf= new Configuration().configure().buildSessionFactory();
+		Session ss =sf.openSession();
+		Query q= ss.createQuery("from com.instagramweb.entity.InstagramUser u where u.email=:ee and password=:pw");
+		q.setParameter("ee", iu.getEmail());
+		q.setParameter("pw", iu.getPassword());
 		
+		List<InstagramUser> ll = q.getResultList();
+		if(ll.size()>0) {
+			i=1;
+		}
 		
 		return i;
 	}
@@ -89,7 +101,7 @@ public class InstagramDAO implements InstagramDAOInterface {
 	@Override
 	public InstagramUser viewProfileDAO(InstagramUser iu1) {
 		InstagramUser iu=null;
-		try {
+		/*try {
 			Class.forName("com.mysql.jdbc.Driver");
 			Connection con=DriverManager.getConnection("jdbc:mysql://localhost:3306/augustbatch","root","rajesh");
 			PreparedStatement st =con.prepareStatement("select * from instagramuser where email=?");
@@ -109,7 +121,16 @@ public class InstagramDAO implements InstagramDAOInterface {
 			}
 			catch(Exception e) {
 				e.printStackTrace();
-			}
+			}*/
+		SessionFactory sf= new Configuration().configure().buildSessionFactory();
+		Session ss =sf.openSession();
+		Query q= ss.createQuery("from com.instagramweb.entity.InstagramUser u where u.email=:ee ");
+		q.setParameter("ee", iu.getEmail());
+		List<InstagramUser> ll = q.getResultList();
+		
+		if(ll.size()>0) {
+			iu=ll.get(0);
+		}
 		return iu;
 	}
 
@@ -132,6 +153,8 @@ public class InstagramDAO implements InstagramDAOInterface {
 			catch(Exception e) {
 				e.printStackTrace();
 			}
+		SessionFactory sf= new Configuration().configure().buildSessionFactory();
+		Session ss =sf.openSession();
 		return iu1;
 	}
 
@@ -157,6 +180,8 @@ public class InstagramDAO implements InstagramDAOInterface {
 			catch(Exception e) {
 				e.printStackTrace();
 			}
+		SessionFactory sf= new Configuration().configure().buildSessionFactory();
+		Session ss =sf.openSession();
 		return cc;
 	}
 
@@ -193,6 +218,8 @@ public class InstagramDAO implements InstagramDAOInterface {
 			catch(Exception e) {
 				e.printStackTrace();
 			}
+		SessionFactory sf= new Configuration().configure().buildSessionFactory();
+		Session ss =sf.openSession();
 		return cc;
 	}
 
