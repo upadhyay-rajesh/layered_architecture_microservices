@@ -1,0 +1,2 @@
+import {Body,Controller,Delete,Get,Param,Post,Put,Query} from '@nestjs/common';import {ProductsService} from './products.service';
+@Controller('products') export class ProductsController{constructor(private s:ProductsService){} @Get() all(@Query() q:any){return this.s.all(q)} @Get(':id') one(@Param('id') id:string){return this.s.one(+id)} @Post() create(@Body() b:any){return this.s.create(b)} @Put(':id') update(@Param('id') id:string,@Body() b:any){return this.s.update(+id,b)} @Delete(':id') remove(@Param('id') id:string){return this.s.remove(+id)}}

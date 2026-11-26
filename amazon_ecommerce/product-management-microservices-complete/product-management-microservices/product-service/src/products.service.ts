@@ -1,0 +1,8 @@
+import {Injectable,NotFoundException,BadRequestException} from '@nestjs/common'; import {Pool} from 'pg';
+@Injectable() export class ProductsService {private db=new Pool({connectionString:process.env.DATABASE_URL});
+ async all(q:any){const page=Math.max(1,Number(q.page)||1),limit=Math.min(100,Math.max(1,Number(q.limit)||10)),offset=(page-1)*limit;const term=q.search?`%${q.search}%`:'%';const r=await this.db.query(`SELECT p.*,c.name AS category_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.name ILIKE $1 OR p.sku ILIKE $1 ORDER BY p.id DESC LIMIT $2 OFFSET $3`,[term,limit,offset]);return {data:r.rows,page,limit};}
+ async one(id:number){const r=await this.db.query('SELECT * FROM products WHERE id=$1',[id]);if(!r.rowCount)throw new NotFoundException('Product not found');return r.rows[0];}
+ async create(b:any){const {name,sku,price,description,category_id}=b||{};if(!name||!sku||price===undefined||Number(price)<0)throw new BadRequestException('name, sku and non-negative price are required');const r=await this.db.query('INSERT INTO products(name,sku,price,description,category_id) VALUES($1,$2,$3,$4,$5) RETURNING *',[name,sku,price,description||null,category_id||null]);return r.rows[0];}
+ async update(id:number,b:any){const current=await this.one(id);const v={...current,...b};const r=await this.db.query('UPDATE products SET name=$1,sku=$2,price=$3,description=$4,category_id=$5,updated_at=NOW() WHERE id=$6 RETURNING *',[v.name,v.sku,v.price,v.description,v.category_id,id]);return r.rows[0];}
+ async remove(id:number){const r=await this.db.query('DELETE FROM products WHERE id=$1 RETURNING id',[id]);if(!r.rowCount)throw new NotFoundException('Product not found');return {deleted:true,id};}
+}

@@ -1,0 +1,1 @@
+import {Module} from '@nestjs/common';import {GatewayController} from './proxy.controller';@Module({controllers:[GatewayController]})export class AppModule{}
